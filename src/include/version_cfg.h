@@ -33,11 +33,13 @@
 #define BOARD_ZG_222ZA                  0x17
 #define BOARD_ZG_222Z                   0x18
 #define BOARD_SNZB_05                   0x19
+#define BOARD_SNZB_05P                  0x1A
 
 #ifndef BOARD
 #define BOARD                           BOARD_ZG_222ZA
 //#define BOARD                           BOARD_ZG_222Z
 //#define BOARD                           BOARD_SNZB_05
+//#define BOARD                           BOARD_SNZB_05P
 #endif
 
 
@@ -93,6 +95,8 @@
  * 0x17 - Tuya water leak sensor ZG-222ZA, ZTU or tlsr825x with 1M
  * 0x18 - Tuya water leak sensor ZG-222ZA, tlsr825x with 512K
  * 0x19 - Tuya water leak sensor SNZB-05, tlsr8656 with 512K
+ * 0x1A - Zbeacon/SONOFF SNZB-05P, EWN-8258FAT1BA (TLSR8258, 1M),
+ *        button PC1, LED PC4, leak PB6, battery ADC PC5
  *
  */
 

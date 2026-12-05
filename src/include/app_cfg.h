@@ -45,12 +45,16 @@
 #define APP_OTA_PERIODIC_QUERY_INTERVAL (1080 * 60)     /* start the OTA request after the set seconds */
 
 /* Debug mode config */
+#ifndef UART_PRINTF_MODE
 #define UART_PRINTF_MODE                OFF
+#endif
 #define USB_PRINTF_MODE                 OFF
 
 #define DEBUG_BUTTON                    ON
 #define DEBUG_REPORTING                 OFF
+#ifndef DEBUG_BATTERY
 #define DEBUG_BATTERY                   OFF
+#endif
 #define DEBUG_PM                        ON
 #define DEBUG_OTA                       OFF
 #define DEBUG_LEAK                      OFF
@@ -108,6 +112,7 @@
 #include "board_zg_222z.h"
 #include "board_zg_222za.h"
 #include "board_snzb_05.h"
+#include "board_snzb_05p.h"
 #endif
 
 /* Voltage detect module */

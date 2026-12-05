@@ -82,9 +82,9 @@ static int32_t onoff_cmd_repeatCb(void *args) {
 
     app_setPollRate(TIMEOUT_5SEC);
 
-#if (BOARD == BOARD_ZG_222Z)
+#if (BOARD == BOARD_ZG_222Z || (BOARD == BOARD_SNZB_05P && !LEAK_ACTIVE_HIGH))
     if (!drv_gpio_read(WLEAK_GPIO)) {
-#elif (BOARD == BOARD_ZG_222ZA || BOARD == BOARD_SNZB_05)
+#elif (BOARD == BOARD_ZG_222ZA || BOARD == BOARD_SNZB_05 || (BOARD == BOARD_SNZB_05P && LEAK_ACTIVE_HIGH))
     if (drv_gpio_read(WLEAK_GPIO)) {
 #else
 #error BOARD must be defined
@@ -138,9 +138,9 @@ void waterleak_handler() {
         return;
     }
 
-#if (BOARD == BOARD_ZG_222Z)
+#if (BOARD == BOARD_ZG_222Z || (BOARD == BOARD_SNZB_05P && !LEAK_ACTIVE_HIGH))
     if (!drv_gpio_read(WLEAK_GPIO)) {
-#elif (BOARD == BOARD_ZG_222ZA || BOARD == BOARD_SNZB_05)
+#elif (BOARD == BOARD_ZG_222ZA || BOARD == BOARD_SNZB_05 || (BOARD == BOARD_SNZB_05P && LEAK_ACTIVE_HIGH))
     if (drv_gpio_read(WLEAK_GPIO)) {
 #else
 #error BOARD must be defined
