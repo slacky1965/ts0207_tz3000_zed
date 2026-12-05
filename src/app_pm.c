@@ -8,9 +8,9 @@
 static drv_pm_pinCfg_t pin_PmCfg[] = {
     {
         WLEAK_GPIO,
-#if (BOARD == BOARD_ZG_222Z)
+#if (BOARD == BOARD_ZG_222Z || (BOARD == BOARD_SNZB_05P && !LEAK_ACTIVE_HIGH))
         PM_WAKEUP_LEVEL_LOW
-#elif (BOARD == BOARD_ZG_222ZA || BOARD == BOARD_SNZB_05)
+#elif (BOARD == BOARD_ZG_222ZA || BOARD == BOARD_SNZB_05 || (BOARD == BOARD_SNZB_05P && LEAK_ACTIVE_HIGH))
         PM_WAKEUP_LEVEL_HIGH
 #else
 #error BOARD must be defined

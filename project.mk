@@ -1,7 +1,8 @@
 # Add inputs and outputs from these tool invocations to the build variables
 OUT_DIR += \
 /$(SRC_PATH) \
-/$(SRC_PATH)/common
+/$(SRC_PATH)/common \
+/$(SRC_PATH)/zcl
  
 OBJS += \
 $(OUT_PATH)/$(SRC_PATH)/common/main.o \

@@ -51,6 +51,12 @@ static void buttonKeepPressed(u8 btNum) {
 
 static void buttonSinglePressed(u8 btNum) {
 
+#if defined(PAIR_ON_SHORT)
+    /* Diagnostic: treat a short press as factory-reset/pairing request. */
+    buttonKeepPressed(btNum);
+    return;
+#endif
+
     switch (btNum) {
         case VK_SW1:
 #if UART_PRINTF_MODE && DEBUG_BUTTON
@@ -58,6 +64,9 @@ static void buttonSinglePressed(u8 btNum) {
 #endif
             if(zb_isDeviceJoinedNwk()){
                 app_setPollRate(TIMEOUT_20SEC);
+#if defined(BATTERY_ON_BUTTON)
+                batteryCb(NULL);   /* re-read ADC and update attributes */
+#endif
                 TL_SCHEDULE_TASK(forceReportBattery, NULL);
             } else {
                 zb_rejoinReq(zb_apsChannelMaskGet(), g_bdbAttrs.scanDuration);
@@ -106,9 +115,11 @@ void keyScan_keyPressedCB(kb_data_t *kbEvt) {
     u8 keyCode = kbEvt->keycode[0];
 
     if(keyCode != 0xff) {
-        g_appCtx.button[keyCode-1].pressed_time = clock_time();
-        g_appCtx.button[keyCode-1].state = APP_FACTORY_NEW_SET_CHECK;
-        g_appCtx.button[keyCode-1].ctn++;
+        if (g_appCtx.button[keyCode-1].state != APP_FACTORY_NEW_SET_CHECK) {
+            g_appCtx.button[keyCode-1].pressed_time = clock_time();
+            g_appCtx.button[keyCode-1].state = APP_FACTORY_NEW_SET_CHECK;
+            g_appCtx.button[keyCode-1].ctn++;
+        }
         light_blink_start(1, 30, 1);
         if (zb_isDeviceJoinedNwk()) {
             fillIASAddress(&dstEpInfo);

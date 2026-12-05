@@ -261,6 +261,22 @@ $(BIN_FILE): $(ELF_FILE)
 	@echo 'Finished building: $@'
 	@echo ' '
 
+else
+ifeq ($(PROJECT_NAME),snzb_05p_0x1a_zed)
+$(BIN_FILE): $(ELF_FILE)
+	@echo 'Create Flash image (binary format)'
+	@$(OBJCOPY) -v -O binary $(ELF_FILE)  $(BIN_FILE)
+	@python3 $(TL_CHECK) $(BIN_FILE)
+	@cp $(BIN_FILE) $(BIN_PATH)/$(PROJECT_NAME)_$(VERSION_RELEASE).$(VERSION_BUILD).bin
+	@echo 'Create zigbee OTA file'
+	@python3 $(MAKE_OTA) -t $(PROJECT_NAME) -s "Slacky-DIY OTA" $(BIN_PATH)/$(PROJECT_NAME)_$(VERSION_RELEASE).$(VERSION_BUILD).bin 
+	@echo 'Create zigbee Sonoff/Tuya OTA file (stock mfg 0x1286, image 0x0202)'
+	@python3 $(MAKE_OTA) -t $(PROJECT_NAME) -m 4742 -i 514 -v0x1111114b -s "Slacky-DIY OTA" $(BIN_PATH)/$(PROJECT_NAME)_$(VERSION_RELEASE).$(VERSION_BUILD).bin
+	@echo ' '
+	@echo 'Finished building: $@'
+	@echo ' '
+
+endif
 endif
 endif
 endif

@@ -159,7 +159,12 @@ _CODE_MAC_ void generateIEEEAddr(void){
 		u8 buf[8];
 		flash_read(CFG_MAC_ADDRESS, 8, buf);
 		if(ZB_IS_64BIT_ADDR_INVALID(buf)){
-			ZB_EXCEPTION_POST(SYS_EXCEPTTION_COMMON_PARAM_ERROR);
+			/* Some 1MB modules fail to retain a freshly generated MAC on the first
+			 * write. Retry once, then continue with the generated value rather than
+			 * throwing SYS_EXCEPTTION_COMMON_PARAM_ERROR and rebooting forever. */
+			flash_write(CFG_MAC_ADDRESS, 6, addr + 2);
+			flash_write(CFG_MAC_ADDRESS + 6, 2, addr);
+			flash_read(CFG_MAC_ADDRESS, 8, buf);
 		}
 	}else{
 		/* MAC address format in TLSR serial chips:

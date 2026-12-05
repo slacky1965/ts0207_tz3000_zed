@@ -24,6 +24,11 @@ int32_t batteryCb(void *arg) {
 
 
     uint16_t voltage_raw = drv_get_adc_data();
+
+#if defined(VBAT_CALIBRATION_PCT) && (VBAT_CALIBRATION_PCT != 100)
+    voltage_raw = (uint16_t)((voltage_raw * VBAT_CALIBRATION_PCT) / 100);
+#endif
+
     uint8_t voltage = (uint8_t)(voltage_raw/100);
     uint8_t level = get_battery_level(voltage_raw);
 

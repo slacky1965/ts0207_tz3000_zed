@@ -24,6 +24,9 @@
  *******************************************************************************************************/
 
 #include "../tl_common.h"
+#if defined(VBAT_INTERNAL)
+#include "adc.h"
+#endif
 
 /*
  * system clock configuration
@@ -137,7 +140,22 @@ static void voltage_detect_init(u32 detectPin)
 	(void)detectPin;
 	drv_adc_mode_pin_set(DRV_ADC_VBAT_MODE, NOINPUT);
 #elif defined(MCU_CORE_8258) || defined(MCU_CORE_8278)
+#if defined(VBAT_INTERNAL)
+	/* Measure the chip supply (VBAT) directly through the internal ADC channel.
+	 * This board has no external divider; battery is connected straight to pin 1.
+	 */
+	(void)detectPin;
+	adc_set_chn_enable_and_max_state_cnt(ADC_MISC_CHN, 2);
+	adc_set_vref_vbat_divider(ADC_VBAT_DIVIDER_OFF);
+	adc_set_ref_voltage(ADC_MISC_CHN, ADC_VREF_1P2V);
+	adc_set_ain_channel_differential_mode(ADC_MISC_CHN, VBAT, GND);
+	adc_set_resolution(ADC_MISC_CHN, RES14);
+	adc_set_tsample_cycle(ADC_MISC_CHN, SAMPLING_CYCLES_6);
+	adc_set_ain_pre_scaler(ADC_PRESCALER_1F4);
+	adc_set_mode(ADC_NORMAL_MODE);
+#else
 	drv_adc_mode_pin_set(DRV_ADC_VBAT_MODE, (GPIO_PinTypeDef)detectPin);
+#endif
 #elif defined(MCU_CORE_B91) || defined(MCU_CORE_B92)
 	drv_adc_mode_pin_set(DRV_ADC_BASE_MODE, (adc_input_pin_def_e)detectPin);
 #elif defined(MCU_CORE_TL721X) || defined(MCU_CORE_TL321X)
@@ -152,6 +170,12 @@ static void voltage_detect_init(u32 detectPin)
 #define VOLTAGE_DEBOUNCE_NUM 	5
 void voltage_detect(bool powerOn)
 {
+#if defined(VBAT_INTERNAL)
+	/* Internal VBAT channel is calibrated by the application (batteryCb);
+	 * skip the boot-time low-voltage check to avoid forced deep sleep. */
+	(void)powerOn;
+	return;
+#endif
 	u16 voltage = drv_get_adc_data();
 	u32 curTick = clock_time();
 	s32 debounceNum = VOLTAGE_DEBOUNCE_NUM;
